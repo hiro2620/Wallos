@@ -4,12 +4,14 @@ require_once '../../includes/connect_endpoint.php';
 require_once '../../includes/validate_endpoint.php';
 require_once '../../includes/ssrf_helper.php';
 
-// Variables available: {{days_until}}, {{subscription_name}}, {{subscription_price}}, {{subscription_currency}}, {{subscription_category}}, {{subscription_date}}, {{subscription_payer}}, {{subscription_days_until_payment}}, {{subscription_notes}}, {{subscription_url}}
+// Variables available: {{days_until}}, {{subscription_name}}, {{subscription_price}}, {{subscription_currency}}, {{subscription_price_converted}}, {{subscription_currency_converted}}, {{subscription_category}}, {{subscription_date}}, {{subscription_payer}}, {{subscription_days_until_payment}}, {{subscription_notes}}, {{subscription_url}}
 $fakeSubscription = [
     "days_until" => 5,
     "subscription_name" => "Test Subscription",
     "subscription_price" => 10.00,
     "subscription_currency" => "USD",
+    "subscription_price_converted" => 1500.00,
+    "subscription_currency_converted" => "JPY",
     "subscription_category" => "Test Category",
     "subscription_date" => date("Y-m-d H:i:s"),
     "subscription_payer" => "Test Payer",

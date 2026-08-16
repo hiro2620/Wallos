@@ -53,6 +53,21 @@ function formatPrice($price, $currencyCode, $currencySymbol)
     return $formattedPrice;
 }
 
+function getPriceConverted($price, $currencyId, $database, $userId)
+{
+    $query = "SELECT rate FROM currencies WHERE id = :currency AND user_id = :userId";
+    $stmt = $database->prepare($query);
+    $stmt->bindParam(':currency', $currencyId, SQLITE3_INTEGER);
+    $stmt->bindParam(':userId', $userId, SQLITE3_INTEGER);
+    $result = $stmt->execute();
+
+    $exchangeRate = $result->fetchArray(SQLITE3_ASSOC);
+    if ($exchangeRate === false) {
+        return $price;
+    }
+    return $price / $exchangeRate['rate'];
+}
+
 function buildNotificationMessage($name, $perUser, $periodSummaryLine, $includePeriodSummary)
 {
     if (empty($perUser) && !$includePeriodSummary) {
@@ -357,6 +372,10 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                 $notify[$rowSubscription['payer_user_id']][$i]['currency'] = $currencies[$rowSubscription['currency_id']]['name'];
                 $notify[$rowSubscription['payer_user_id']][$i]['currency_symbol'] = $currencies[$rowSubscription['currency_id']]['symbol'];
                 $notify[$rowSubscription['payer_user_id']][$i]['formatted_price'] = formatPrice($rowSubscription['price'], $currencies[$rowSubscription['currency_id']]['code'], $currencies[$rowSubscription['currency_id']]['symbol']);
+                $convertedPrice = getPriceConverted($rowSubscription['price'], $rowSubscription['currency_id'], $db, $userId);
+                $notify[$rowSubscription['payer_user_id']][$i]['price_converted'] = $convertedPrice;
+                $notify[$rowSubscription['payer_user_id']][$i]['currency_converted'] = $mainCurrencyCode;
+                $notify[$rowSubscription['payer_user_id']][$i]['formatted_price_converted'] = formatPrice($convertedPrice, $mainCurrencyCode, $mainCurrencySymbol);
                 $notify[$rowSubscription['payer_user_id']][$i]['category'] = $categories[$rowSubscription['category_id']]['name'];
                 $notify[$rowSubscription['payer_user_id']][$i]['payer'] = $household[$rowSubscription['payer_user_id']]['name'];
                 $notify[$rowSubscription['payer_user_id']][$i]['date'] = $rowSubscription['next_payment'];
@@ -879,6 +898,8 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                             $payload = str_replace("{{subscription_name}}", $subscription['name'], $payload);
                             $payload = str_replace("{{subscription_price}}", $subscription['formatted_price'], $payload);
                             $payload = str_replace("{{subscription_currency}}", $subscription['currency'], $payload);
+                            $payload = str_replace("{{subscription_price_converted}}", $subscription['formatted_price_converted'], $payload);
+                            $payload = str_replace("{{subscription_currency_converted}}", $subscription['currency_converted'], $payload);
                             $payload = str_replace("{{subscription_category}}", $subscription['category'], $payload);
                             $payload = str_replace("{{subscription_payer}}", $payer, $payload); // Use $payer instead of $subscription['payer']
                             $payload = str_replace("{{subscription_date}}", $subscription['date'], $payload);

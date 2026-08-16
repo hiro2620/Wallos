@@ -899,6 +899,7 @@ if ($budgetPeriodAnchorDate === '1970-01-01' || !preg_match('/^\d{4}-\d{2}-\d{2}
                         <p>
                             <i class="fa-solid fa-circle-info"></i> <?= translate('variables_available', $i18n) ?>:
                             {{days_until}}, {{subscription_name}}, {{subscription_price}}, {{subscription_currency}},
+                            {{subscription_price_converted}}, {{subscription_currency_converted}},
                             {{subscription_category}}, {{subscription_date}}, {{subscription_payer}},
                             {{subscription_days_until_payment}}, {{subscription_notes}}, {{subscription_url}}
                         </p>
